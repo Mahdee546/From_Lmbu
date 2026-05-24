@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday PRIOM SIR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+        :root {
+            --bg-color: #050510;
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff00ff;
+            --neon-yellow: #ffde00;
+            --neon-orange: #ff7700;
+            --neon-purple: #b026ff;
+            --neon-green: #00ff66;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center;
+        }
+
+        h1, h2, h3, .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Neon Text Styles */
+        .neon-text-blue {
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue), 0 0 80px var(--neon-blue);
+        }
+        
+        .neon-text-pink-outline {
+            color: transparent;
+            -webkit-text-stroke: 2px var(--neon-pink);
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5), 0 0 20px rgba(255, 0, 255, 0.5);
+            position: relative;
+        }
+        
+        .neon-text-pink-outline::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--neon-pink);
+            opacity: 0.2;
+            filter: blur(8px);
+            z-index: -1;
+        }
+
+        /* Container Borders */
+        .cyber-border {
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.1), 0 0 20px rgba(0, 240, 255, 0.1);
+            position: relative;
+            background: rgba(5, 5, 16, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .cyber-border::before, .cyber-border::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--neon-blue);
+            transition: all 0.3s ease;
+        }
+        .cyber-border::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .cyber-border::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        /* Floating Math Symbols */
+        .math-symbol {
+            position: absolute;
+            font-family: 'Times New Roman', serif;
+            font-size: 2.5rem;
+            font-weight: bold;
+            user-select: none;
+            animation: float 6s ease-in-out infinite;
+            z-index: 10;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Markov Chain Styles */
+        .markov-node {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid;
+            background: rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .markov-node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .markov-arrow {
+            flex-grow: 1;
+            height: 2px;
+            background: repeating-linear-gradient(to right, transparent, transparent 5px, currentColor 5px, currentColor 10px);
+            position: relative;
+            z-index: 1;
+            margin: 0 -10px;
+            opacity: 0.6;
+            animation: dashMove 20s linear infinite;
+        }
+        
+        @keyframes dashMove {
+            to { background-position: 1000px 0; }
+        }
+
+        .arrow-head {
+            position: absolute;
+            right: -5px;
+            top: -4px;
+            width: 0; 
+            height: 0; 
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 10px solid currentColor;
+        }
+
+        /* Custom Canvases */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #fireworksCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .badge {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: linear-gradient(135deg, #2a2a35, #111);
+            border: 2px solid #a89f91;
+            box-shadow: 0 0 15px rgba(168, 159, 145, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white relative flex justify-center py-10 px-4 sm:px-6 lg:px-8">
+
+    <!-- Main Poster Container -->
+    <div class="cyber-border w-full max-w-5xl rounded-xl p-6 sm:p-10 relative flex flex-col gap-8 z-10">
+        
+        <!-- Background Fireworks Canvas -->
+        <canvas id="fireworksCanvas"></canvas>
+
+        <!-- Header Section -->
+        <header class="text-center relative z-10 mt-4 space-y-4">
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-black tracking-wider neon-text-blue mb-2">Happy Birthday,</h1>
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-black tracking-widest neon-text-pink-outline uppercase" data-text="PRIOM SIR!">PRIOM SIR!</h1>
+            <p class="text-lg md:text-xl lg:text-2xl mt-6 max-w-3xl mx-auto font-medium text-gray-200 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
+                You believe in us and inspire us to<br>pursue our dreams into the future.
+            </p>
+        </header>
+
+        <!-- 3D Plot Section -->
+        <section class="relative w-full h-[400px] md:h-[500px] mt-8 rounded-lg overflow-hidden border border-[rgba(0,240,255,0.2)] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#0a192f] to-transparent">
+            <!-- Labels -->
+            <div class="absolute bottom-4 left-1/4 text-[var(--neon-blue)] font-bold text-sm md:text-base tracking-widest transform -rotate-12 z-10" style="text-shadow: 0 0 5px var(--neon-blue);">X: Talent</div>
+            <div class="absolute bottom-4 right-1/4 text-[var(--neon-blue)] font-bold text-sm md:text-base tracking-widest transform rotate-12 z-10" style="text-shadow: 0 0 5px var(--neon-blue);">Y: Impact</div>
+            <div class="absolute top-1/3 left-4 text-[var(--neon-blue)] font-bold text-sm md:text-base tracking-widest transform -rotate-90 origin-left z-10" style="text-shadow: 0 0 5px var(--neon-blue);">Z: Frequency</div>
+            
+            <!-- Three.js Canvas Container -->
+            <div id="threejs-container" class="w-full h-full cursor-move"></div>
+
+            <!-- Floating Math Symbols -->
+            <div class="math-symbol" style="color: var(--neon-purple); text-shadow: 0 0 10px var(--neon-purple); top: 10%; left: 10%; animation-delay: 0s;">&pi;</div>
+            <div class="math-symbol" style="color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); top: 30%; left: 5%; animation-delay: 1s;">&Sigma;</div>
+            <div class="math-symbol" style="color: var(--neon-orange); text-shadow: 0 0 10px var(--neon-orange); top: 60%; left: 8%; animation-delay: 2s;">&int;</div>
+            <div class="math-symbol" style="color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); bottom: 10%; left: 15%; animation-delay: 3s;">&mu;</div>
+
+            <div class="math-symbol" style="color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow); top: 15%; right: 10%; animation-delay: 0.5s;">&sigma;</div>
+            <div class="math-symbol" style="color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); top: 35%; right: 15%; animation-delay: 1.5s;">&mu;</div>
+            <div class="math-symbol" style="color: var(--neon-orange); text-shadow: 0 0 10px var(--neon-orange); top: 55%; right: 5%; animation-delay: 2.5s;">&beta;</div>
+            <div class="math-symbol" style="color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); bottom: 20%; right: 20%; animation-delay: 3.5s;">&chi;&sup2;</div>
+            <div class="math-symbol" style="color: var(--neon-purple); text-shadow: 0 0 10px var(--neon-purple); bottom: 5%; right: 8%; animation-delay: 4.5s;">&theta;</div>
+        </section>
+
+        <!-- Markov Chain Section -->
+        <section class="mt-8 text-center">
+            <h2 class="text-xl md:text-2xl font-bold mb-8 text-gray-100 tracking-wide">Illustrated Markov Chain Birthday Journey</h2>
+            
+            <div class="flex flex-col md:flex-row items-center justify-between w-full max-w-4xl mx-auto px-4 relative pb-10">
+                
+                <!-- State 0 -->
+                <div class="flex flex-col items-center group mb-8 md:mb-0">
+                    <div class="markov-node" style="color: var(--neon-yellow); border-color: var(--neon-yellow);">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v20m0 0a4 4 0 100-8 4 4 0 000 8zm0-10a2 2 0 100-4 2 2 0 000 4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2C8.5 2 7 5.5 7 8c0 2.5 5 6 5 6s5-3.5 5-6c0-2.5-1.5-6-5-6z"></path></svg>
+                    </div>
+                    <div class="mt-3 text-sm text-center group-hover:text-[var(--neon-yellow)] transition-colors">State 0:<br>Birth<br><span class="text-xs text-gray-400">(25 May)</span></div>
+                </div>
+
+                <div class="markov-arrow hidden md:block" style="color: var(--neon-pink);">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider" style="text-shadow: 0 0 5px currentColor;">Probabilistic</div>
+                    <div class="arrow-head"></div>
+                </div>
+
+                <!-- State 1 -->
+                <div class="flex flex-col items-center group mb-8 md:mb-0">
+                    <div class="markov-node" style="color: var(--neon-pink); border-color: var(--neon-pink);">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                    </div>
+                    <div class="mt-3 text-sm text-center group-hover:text-[var(--neon-pink)] transition-colors">State 1:<br>Growth</div>
+                </div>
+
+                <div class="markov-arrow hidden md:block" style="color: var(--neon-orange);">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider" style="text-shadow: 0 0 5px currentColor;">Probabilistic</div>
+                    <div class="arrow-head"></div>
+                </div>
+
+                <!-- State 2 -->
+                <div class="flex flex-col items-center group mb-8 md:mb-0">
+                    <div class="markov-node" style="color: var(--neon-orange); border-color: var(--neon-orange);">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    </div>
+                    <div class="mt-3 text-sm text-center group-hover:text-[var(--neon-orange)] transition-colors">State 2:<br>Knowledge</div>
+                </div>
+
+                <div class="markov-arrow hidden md:block" style="color: var(--neon-blue);">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider" style="text-shadow: 0 0 5px currentColor;">Probabilistic</div>
+                    <div class="arrow-head"></div>
+                </div>
+
+                <!-- State 3 -->
+                <div class="flex flex-col items-center group mb-8 md:mb-0">
+                    <div class="markov-node" style="color: var(--neon-blue); border-color: var(--neon-blue);">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <div class="mt-3 text-sm text-center group-hover:text-[var(--neon-blue)] transition-colors">State 3:<br>Mentorship</div>
+                </div>
+
+                <div class="markov-arrow hidden md:block" style="color: var(--neon-purple);">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider" style="text-shadow: 0 0 5px currentColor;">Probabilistic</div>
+                    <div class="arrow-head"></div>
+                </div>
+
+                <!-- State 4 -->
+                <div class="flex flex-col items-center group mb-8 md:mb-0">
+                    <div class="markov-node" style="color: var(--neon-purple); border-color: var(--neon-purple);">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    </div>
+                    <div class="mt-3 text-sm text-center group-hover:text-[var(--neon-purple)] transition-colors">State 4:<br>Achievement</div>
+                </div>
+                
+                <div class="markov-arrow hidden md:block" style="color: var(--neon-pink);">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wider" style="text-shadow: 0 0 5px currentColor;">Probabilistic</div>
+                    <div class="arrow-head"></div>
+                </div>
+
+                <!-- State 5 -->
+                <div class="flex flex-col items-center group">
+                    <div class="markov-node" style="color: var(--neon-pink); border-color: var(--neon-pink);">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    </div>
+                    <div class="mt-3 text-sm text-center group-hover:text-[var(--neon-pink)] transition-colors">State 5:<br>Future</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lower Grid Section -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
+            
+            <!-- Interactive Scatter Plot Design (Particle Text) -->
+            <div class="flex flex-col">
+                <div class="relative h-64 md:h-80 border-l border-b border-[rgba(0,240,255,0.3)] bg-[rgba(0,0,0,0.3)] rounded-br-lg p-4 group">
+                    <div class="absolute top-2 left-2 w-full h-full opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+                    <canvas id="particleTextCanvas" class="w-full h-full cursor-crosshair"></canvas>
+                </div>
+                <p class="text-sm text-gray-400 mt-2 text-center md:text-left">Interactive Scatter Plot Design (Hover me)</p>
+            </div>
+
+            <!-- Hidden K-Means Clustering -->
+            <div class="flex flex-col">
+                <div class="relative h-64 md:h-80 border-l border-b border-[rgba(0,240,255,0.3)] bg-[rgba(0,0,0,0.3)] rounded-br-lg p-4">
+                    <div class="absolute top-2 left-2 w-full h-full opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+                    <canvas id="kmeansCanvas" class="w-full h-full cursor-pointer"></canvas>
+                    
+                    <!-- Labels -->
+                    <div class="absolute top-4 left-8 text-xs text-[var(--neon-orange)] font-bold">Cluster A</div>
+                    <div class="absolute top-12 right-12 text-xs text-[var(--neon-blue)] font-bold">Cluster C</div>
+                    <div class="absolute bottom-6 right-6 text-xs text-white bg-black/50 p-1 rounded border border-gray-600 font-mono">
+                        Y = a + bX<br>R&sup2;=0.99
+                    </div>
+                </div>
+                <p class="text-sm text-gray-400 mt-2 text-center md:text-right">Hidden k-means Clustering (Click me)</p>
+            </div>
+        </section>
+
+        <!-- Date Badge -->
+        <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 z-20">
+            <div class="badge w-32 h-32 flex flex-col items-center justify-center text-center">
+                <span class="text-3xl font-black text-white drop-shadow-md">25<sup class="text-sm">th</sup></span>
+                <span class="text-xl font-bold text-gray-300 tracking-widest mt-1">MAY</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript for all interactive elements -->
+    <script>
+        // -------------------------------------------------------------
+        // 1. Fireworks Background (Canvas)
+        // -------------------------------------------------------------
+        const fwCanvas = document.getElementById('fireworksCanvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let fwWidth, fwHeight;
+        let particles = [];
+
+        function resizeFwCanvas() {
+            fwWidth = fwCanvas.width = fwCanvas.parentElement.offsetWidth;
+            fwHeight = fwCanvas.height = fwCanvas.parentElement.offsetHeight;
+        }
+        window.addEventListener('resize', resizeFwCanvas);
+        resizeFwCanvas();
+
+        class FwParticle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 3 + 1;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 1.0;
+                this.decay = Math.random() * 0.02 + 0.015;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // gravity
+                this.life -= this.decay;
+            }
+            draw() {
+                fwCtx.globalAlpha = this.life;
+                fwCtx.fillStyle = this.color;
+                fwCtx.beginPath();
+                fwCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                fwCtx.fill();
+            }
+        }
+
+        const colors = ['#00f0ff', '#ff00ff', '#ffde00', '#ff7700'];
+
+        function createExplosion(x, y) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new FwParticle(x, y, color));
+            }
+        }
+
+        function animateFireworks() {
+            fwCtx.clearRect(0, 0, fwWidth, fwHeight);
+            
+            if (Math.random() < 0.03) { // Occasional random firework at top
+                createExplosion(Math.random() * fwWidth, Math.random() * (fwHeight * 0.4));
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateFireworks);
+        }
+        animateFireworks();
+
+        // -------------------------------------------------------------
+        // 2. Three.js 3D Bell Curve (Gaussian Distribution)
+        // -------------------------------------------------------------
+        function initThreeJS() {
+            const container = document.getElementById('threejs-container');
+            const scene = new THREE.Scene();
+            
+            // Camera
+            const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 15, 25);
+            camera.lookAt(0, 0, 0);
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Create Grid Base
+            const gridHelper = new THREE.GridHelper(30, 30, 0x00f0ff, 0x004488);
+            gridHelper.position.y = -5;
+            scene.add(gridHelper);
+
+            // Create Bell Curve Geometry
+            const segments = 60;
+            const size = 20;
+            const geometry = new THREE.PlaneGeometry(size, size, segments, segments);
+            geometry.rotateX(-Math.PI / 2); // Lay flat
+
+            // Mathematical Function for Gaussian
+            const A = 12; // Peak height
+            const sigmaX = 3.0;
+            const sigmaY = 3.0;
+
+            const positions = geometry.attributes.position.array;
+            const colorsArray = new Float32Array(positions.length); // For vertex colors
+
+            for (let i = 0; i < positions.length; i += 3) {
+                const x = positions[i];
+                const z = positions[i + 2];
+                // 2D Gaussian equation
+                const y = A * Math.exp(-( (x*x)/(2*sigmaX*sigmaX) + (z*z)/(2*sigmaY*sigmaY) ));
+                positions[i + 1] = y - 5; // offset to rest on grid
+
+                // Color gradient based on height (y)
+                const normalizedHeight = y / A; 
+                // Mix colors: Deep blue edge -> Cyan mid -> Yellow/Pink peak
+                let r = 0.0, g = 0.0, b = 1.0; // Base blue
+                
+                if (normalizedHeight > 0.5) {
+                    // Top half: cyan to yellow/pink
+                    const t = (normalizedHeight - 0.5) * 2;
+                    r = t; // increases red
+                    g = 1.0 - (t * 0.2); 
+                    b = 1.0 - t;
+                } else {
+                    // Bottom half: blue to cyan
+                    const t = normalizedHeight * 2;
+                    r = 0.0;
+                    g = t;
+                    b = 1.0;
+                }
+
+                colorsArray[i] = r;
+                colorsArray[i + 1] = g;
+                colorsArray[i + 2] = b;
+            }
+
+            geometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+            geometry.computeVertexNormals();
+
+            // Material using vertex colors
+            const material = new THREE.MeshBasicMaterial({ 
+                vertexColors: true, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const mesh = new THREE.Mesh(geometry, material);
+            scene.add(mesh);
+
+            // Interaction variables
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+
+            container.addEventListener('mousedown', (e) => { isDragging = true; });
+            container.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaMove = {
+                        x: e.offsetX - previousMousePosition.x,
+                        y: e.offsetY - previousMousePosition.y
+                    };
+                    scene.rotation.y += deltaMove.x * 0.01;
+                    scene.rotation.x += deltaMove.y * 0.01;
+                    // Clamp X rotation
+                    scene.rotation.x = Math.max(-0.5, Math.min(0.5, scene.rotation.x));
+                }
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            
+            // Touch support
+            container.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, {passive:true});
+            container.addEventListener('touchmove', (e) => {
+                if(isDragging) {
+                    const deltaMove = {
+                        x: e.touches[0].clientX - previousMousePosition.x,
+                        y: e.touches[0].clientY - previousMousePosition.y
+                    };
+                    scene.rotation.y += deltaMove.x * 0.01;
+                    scene.rotation.x += deltaMove.y * 0.01;
+                    scene.rotation.x = Math.max(-0.5, Math.min(0.5, scene.rotation.x));
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, {passive:true});
+            window.addEventListener('touchend', () => { isDragging = false; });
+
+
+            // Animation Loop
+            let time = 0;
+            function animate() {
+                requestAnimationFrame(animate);
+                // Slight auto rotation if not dragged
+                if(!isDragging) {
+                    scene.rotation.y += 0.002;
+                }
+                
+                // Animate grid for a moving forward effect
+                time += 0.05;
+                gridHelper.position.z = (time % 2) - 1;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                if(container.clientWidth > 0) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            });
+        }
+        // Initialize 3D after a short delay to ensure layout is computed
+        setTimeout(initThreeJS, 100);
+
+
+        // -------------------------------------------------------------
+        // 3. Interactive Particle Text ("PRIOM SIR")
+        // -------------------------------------------------------------
+        const textCanvas = document.getElementById('particleTextCanvas');
+        const textCtx = textCanvas.getContext('2d', { willReadFrequently: true });
+        let textParticles = [];
+        let mouse = { x: null, y: null, radius: 60 };
+
+        function initTextCanvas() {
+            textCanvas.width = textCanvas.parentElement.clientWidth;
+            textCanvas.height = textCanvas.parentElement.clientHeight;
+            createTextParticles();
+        }
+
+        class TextParticle {
+            constructor(x, y, color) {
+                this.x = Math.random() * textCanvas.width; // Start random
+                this.y = Math.random() * textCanvas.height;
+                this.baseX = x;
+                this.baseY = y;
+                this.size = 2;
+                this.color = color;
+                this.density = (Math.random() * 30) + 1;
+                this.friction = 0.85;
+                this.ease = 0.05;
+                this.vx = 0;
+                this.vy = 0;
+            }
+            draw() {
+                textCtx.fillStyle = this.color;
+                textCtx.beginPath();
+                textCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                textCtx.closePath();
+                textCtx.fill();
+            }
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius && mouse.x != null) {
+                    this.vx -= directionX;
+                    this.vy -= directionY;
+                } else {
+                    // Return to base position (spring physics)
+                    this.vx += (this.baseX - this.x) * this.ease;
+                    this.vy += (this.baseY - this.y) * this.ease;
+                }
+                
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+        }
+
+        function createTextParticles() {
+            textParticles = [];
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = textCanvas.width;
+            tempCanvas.height = textCanvas.height;
+
+            // Draw text
+            tempCtx.fillStyle = 'white';
+            tempCtx.font = `bold ${Math.min(textCanvas.width/6, 60)}px Orbitron`;
+            tempCtx.textAlign = 'center';
+            tempCtx.textBaseline = 'middle';
+            tempCtx.fillText('PRIOM', tempCanvas.width/2, tempCanvas.height/2 - 20);
+            tempCtx.fillText('SIR', tempCanvas.width/2, tempCanvas.height/2 + 30);
+
+            const textData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // Define colors matching the image
+            const pColors = ['#ffbb00', '#ff7700', '#00f0ff', '#ffffff'];
+
+            // Sample pixels
+            for (let y = 0; y < textData.height; y += 4) {
+                for (let x = 0; x < textData.width; x += 4) {
+                    if (textData.data[(y * 4 * textData.width) + (x * 4) + 3] > 128) {
+                        let col = pColors[Math.floor(Math.random() * pColors.length)];
+                        textParticles.push(new TextParticle(x, y, col));
+                    }
+                }
+            }
+        }
+
+        function animateTextParticles() {
+            textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+            for (let i = 0; i < textParticles.length; i++) {
+                textParticles[i].update();
+                textParticles[i].draw();
+            }
+            requestAnimationFrame(animateTextParticles);
+        }
+
+        // Mouse interactions for text
+        textCanvas.addEventListener('mousemove', function(event) {
+            const rect = textCanvas.getBoundingClientRect();
+            mouse.x = event.clientX - rect.left;
+            mouse.y = event.clientY - rect.top;
+        });
+        textCanvas.addEventListener('mouseleave', function() {
+            mouse.x = null;
+            mouse.y = null;
+        });
+        window.addEventListener('resize', () => {
+            initTextCanvas();
+        });
+
+        // Initialize and start text animation
+        setTimeout(() => {
+            initTextCanvas();
+            animateTextParticles();
+        }, 200);
+
+
+        // -------------------------------------------------------------
+        // 4. K-Means Clustering Canvas
+        // -------------------------------------------------------------
+        const kmeansCanvas = document.getElementById('kmeansCanvas');
+        const kCtx = kmeansCanvas.getContext('2d');
+        let kPoints = [];
+        let kWidth, kHeight;
+
+        function initKMeans() {
+            kWidth = kmeansCanvas.width = kmeansCanvas.parentElement.clientWidth;
+            kHeight = kmeansCanvas.height = kmeansCanvas.parentElement.clientHeight;
+            generateClusters();
+        }
+
+        function generateClusters() {
+            kPoints = [];
+            // Cluster A (Top Left - Orange)
+            createCluster(kWidth * 0.25, kHeight * 0.3, 30, 25, '#ff7700');
+            // Cluster B (Top Right - Cyan)
+            createCluster(kWidth * 0.7, kHeight * 0.2, 20, 20, '#00f0ff');
+            // Line points (Linear Regression trend)
+            for(let i=0; i<40; i++) {
+                let x = (kWidth * 0.1) + (Math.random() * kWidth * 0.8);
+                // y = ax + b plus noise. (Inverted Y axis on canvas)
+                let y = kHeight * 0.9 - (x * 0.4) + (Math.random() * 40 - 20);
+                kPoints.push({x, y, color: '#ffde00', size: 2, type: 'trend'});
+            }
+        }
+
+        function createCluster(cx, cy, count, spread, color) {
+            for(let i=0; i<count; i++) {
+                kPoints.push({
+                    x: cx + (Math.random() * spread * 2 - spread),
+                    y: cy + (Math.random() * spread * 2 - spread),
+                    color: color,
+                    size: Math.random() * 2 + 1,
+                    type: 'cluster',
+                    cx: cx, cy: cy, spread: spread
+                });
+            }
+        }
+
+        let timeK = 0;
+        function drawKMeans() {
+            kCtx.clearRect(0, 0, kWidth, kHeight);
+            timeK += 0.05;
+
+            // Draw regression line
+            kCtx.beginPath();
+            kCtx.moveTo(kWidth * 0.1, kHeight * 0.9 - (kWidth * 0.1 * 0.4));
+            kCtx.lineTo(kWidth * 0.9, kHeight * 0.9 - (kWidth * 0.9 * 0.4));
+            kCtx.strokeStyle = 'rgba(255, 222, 0, 0.5)';
+            kCtx.lineWidth = 2;
+            kCtx.stroke();
+            
+            // Draw cluster boundaries
+            kCtx.beginPath();
+            kCtx.arc(kWidth * 0.25, kHeight * 0.3, 40 + Math.sin(timeK)*2, 0, Math.PI*2);
+            kCtx.strokeStyle = 'rgba(255, 119, 0, 0.5)';
+            kCtx.stroke();
+
+            kCtx.beginPath();
+            kCtx.arc(kWidth * 0.7, kHeight * 0.2, 35 + Math.cos(timeK)*2, 0, Math.PI*2);
+            kCtx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+            kCtx.stroke();
+
+            // Draw points
+            kPoints.forEach(p => {
+                kCtx.fillStyle = p.color;
+                // Add slight wobble to cluster points
+                let px = p.x;
+                let py = p.y;
+                if(p.type === 'cluster') {
+                    px += Math.sin(timeK + p.x) * 1;
+                    py += Math.cos(timeK + p.y) * 1;
+                }
+                
+                kCtx.beginPath();
+                kCtx.arc(px, py, p.size, 0, Math.PI * 2);
+                kCtx.fill();
+            });
+
+            requestAnimationFrame(drawKMeans);
+        }
+
+        window.addEventListener('resize', initKMeans);
+        kmeansCanvas.addEventListener('click', generateClusters); // Click to regenerate
+        
+        setTimeout(() => {
+            initKMeans();
+            drawKMeans();
+        }, 200);
+
+    </script>
+</body>
+</html>
